@@ -1002,6 +1002,9 @@ pub struct GetQuoteRequest {
 	/// Supported order types
 	#[serde(rename = "supportedTypes")]
 	pub supported_types: Vec<String>,
+	/// Request EIP-712 quote attestation from the solver
+	#[serde(rename = "requireAttestation", default, skip_serializing_if = "Option::is_none")]
+	pub require_attestation: Option<bool>,
 }
 
 impl GetQuoteRequest {
@@ -1069,6 +1072,13 @@ pub enum SignatureType {
 	Eip712,
 }
 
+/// EIP-712 quote attestation from the solver
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct QuoteAttestation {
+	/// EIP-712 ECDSA signature (hex-encoded, 65 bytes r+s+v)
+	pub signature: String,
+}
+
 /// A quote option following the new OIF standard
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Quote {
@@ -1094,6 +1104,9 @@ pub struct Quote {
 	pub provider: Option<String>,
 	/// Informational amounts for UX/display, must be verified against the order
 	pub preview: QuotePreview,
+	/// Optional EIP-712 attestation of the quote's economic terms
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub attestation: Option<QuoteAttestation>,
 }
 
 /// Implementation to convert Quote with signature and standard to PostOrderRequest
